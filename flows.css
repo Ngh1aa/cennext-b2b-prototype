@@ -117,7 +117,4 @@
 .inner-page .section-label--light,.page-home .section-label--light{color:var(--amber-soft)}
 .gie-flow .c-choice{margin-bottom:26px}
 .site-footer .inner-footer-links{gap:0 18px;max-width:460px}
-/* The header button is hidden on small phones, so the footer keeps a quote link there */
-.inner-footer-links .footer-quote{display:none}
-@media (max-width:720px){.inner-footer-links .footer-quote{display:inline-flex;color:var(--amber)}}
 @media (max-width:720px){.inner-page .site-footer__inner{padding-block:40px}}
