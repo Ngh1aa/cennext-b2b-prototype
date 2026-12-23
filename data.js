@@ -5,63 +5,80 @@
  * Service and program copy only; no client projects are described.
  */
 window.GIE_SEED = {
-  version: 4,
+  version: 5,
   services: [
     {
-      id: 'automation',
-      title: 'Automation & control',
-      short: 'Build a control project',
-      summary: 'Define PLC, HMI and system boundaries before implementation.',
-      description: 'Clarify control requirements, equipment interfaces and test expectations before a project starts.',
-      inputs: ['Equipment and process overview', 'Existing control system, if known', 'Production and access constraints'],
+      id: 'ac-dc',
+      title: 'AC + DC motor repair',
+      label: 'Electrical',
+      summary: 'Inspection, repair and restoration for motors up to 500 HP.',
+      description: 'Inspection, repair and restoration for industrial AC and DC motors up to 500 HP, from a single failed unit to a repeat problem on one line.',
+      inputs: ['Nameplate data: HP, voltage, frame, speed', 'Symptoms and when they started', 'What the motor drives'],
       process: [
-        { title: 'Walk the process', text: 'Agree which machines, sequences and operator tasks the control change touches.' },
-        { title: 'Set the boundaries', text: 'List the signals, panels and interfaces that are in scope and the ones that stay as they are.' },
-        { title: 'Define acceptance', text: 'Write the test criteria that will show the control change works on the real line.' },
-        { title: 'Plan the handover', text: 'Decide what documentation, backups and training the maintenance team needs afterwards.' }
+        { title: 'Receive', text: 'Record the nameplate, application, symptoms and how urgent the job is.' },
+        { title: 'Inspect', text: 'Test and take the motor apart to find the cause of the failure.' },
+        { title: 'Scope', text: 'Agree the repair path, parts and turnaround before work begins.' },
+        { title: 'Return', text: 'Final checks, records and return to the plant.' }
       ],
-      deliverables: ['Control scope and system boundaries', 'Interface and responsibility checklist', 'Test criteria and handover outline'],
-      boundaries: 'Safety-critical design, site work, equipment supply and commissioning responsibilities require separate qualified engineering review and agreement.',
+      deliverables: ['Inspection findings', 'Agreed repair scope and turnaround', 'Final test records'],
+      boundaries: 'Price and turnaround are confirmed after the motor has been inspected.',
+      relatedPrograms: ['volume-repair', 'planned-maintenance']
+    },
+    {
+      id: 'rewinding',
+      title: 'Industrial motor rewinding',
+      label: 'Rewind',
+      summary: 'New windings when the rest of the motor is still sound.',
+      description: 'Rewinding for motors with a damaged winding and a core, frame and shaft that are still worth restoring.',
+      inputs: ['Nameplate data and insulation class', 'Test results, if you have them', 'Replacement price and lead time, if quoted'],
+      process: [
+        { title: 'Test', text: 'Check the core and confirm the motor is a good candidate for a rewind.' },
+        { title: 'Strip', text: 'Remove the old winding and record its data.' },
+        { title: 'Rewind', text: 'Fit and insulate the new winding.' },
+        { title: 'Verify', text: 'Test the finished motor before it leaves the shop.' }
+      ],
+      deliverables: ['Core test result', 'Winding data record', 'Final electrical test'],
+      boundaries: 'Standard motors at 100 HP and below are often cheaper to replace than rewind.',
+      relatedPrograms: ['volume-repair']
+    },
+    {
+      id: 'mechanical',
+      title: 'Bearing + mechanical work',
+      label: 'Mechanical',
+      summary: 'Corrective work for bearing wear, misalignment and shaft damage.',
+      description: 'Corrective work for bearing wear, alignment-related damage and other mechanical deterioration.',
+      inputs: ['Noise, heat or vibration history', 'Lubrication and alignment records', 'How long the motor has been in service'],
+      process: [
+        { title: 'Measure', text: 'Check bearings, fits and the shaft for wear.' },
+        { title: 'Find the cause', text: 'Look for misalignment, lubrication or load problems behind the wear.' },
+        { title: 'Correct', text: 'Replace bearings and machine worn parts as needed.' },
+        { title: 'Balance', text: 'Check vibration before the motor goes back.' }
+      ],
+      deliverables: ['Wear and fit measurements', 'Likely cause of the damage', 'Vibration check'],
+      boundaries: 'Alignment on site is agreed separately from the shop repair.',
+      relatedPrograms: ['planned-maintenance', 'volume-repair']
+    },
+    {
+      id: 'testing',
+      title: 'Rotor core testing + balancing',
+      label: 'Testing',
+      summary: 'Diagnostics that find deeper faults before money is spent.',
+      description: 'Diagnostic testing, burnout-oven processes and balancing to identify and correct deeper motor issues.',
+      inputs: ['Repeat failures or unexplained trips', 'Earlier repair records', 'Running speed and load'],
+      process: [
+        { title: 'Review', text: 'Read the failure history and choose the tests that will answer the question.' },
+        { title: 'Test', text: 'Check the rotor and core for damage.' },
+        { title: 'Balance', text: 'Correct imbalance that would shorten bearing life.' },
+        { title: 'Report', text: 'Explain the result and the options it leaves.' }
+      ],
+      deliverables: ['Core and rotor test results', 'Balancing record', 'Repair or replace recommendation'],
+      boundaries: 'Testing shows the condition of the motor on the day. It does not guarantee future service life.',
       relatedPrograms: ['planned-maintenance', 'modernization-roadmap']
-    },
-    {
-      id: 'integration',
-      title: 'System integration',
-      short: 'Connect your systems',
-      summary: 'Make interfaces, responsibilities and handover requirements explicit.',
-      description: 'Make the interfaces between equipment, systems and project partners explicit.',
-      inputs: ['Systems that need to exchange information', 'Available interface documentation', 'Dependencies and responsibility boundaries'],
-      process: [
-        { title: 'Map the systems', text: 'Record each system, who owns it and what information it produces or needs.' },
-        { title: 'Agree the interfaces', text: 'Describe each connection: data, timing, protocol and the party responsible for it.' },
-        { title: 'Order the dependencies', text: 'Sequence the work so each partner knows what they need, and when.' },
-        { title: 'Prepare coordination', text: 'Set up the checklist the project team uses to confirm every interface at handover.' }
-      ],
-      deliverables: ['Interface and ownership map', 'Integration requirements and dependencies', 'Coordination and handover checklist'],
-      boundaries: 'Network security design, vendor software changes and site connection work need separate agreement with the system owners.',
-      relatedPrograms: ['modernization-roadmap']
-    },
-    {
-      id: 'modernization',
-      title: 'Modernization',
-      short: 'Modernize an existing line',
-      summary: 'Map the current system, constraints and a staged migration approach.',
-      description: 'Plan the next change around the equipment and constraints already in place.',
-      inputs: ['Current equipment and documentation', 'Known reliability or maintainability concerns', 'Access windows and production constraints'],
-      process: [
-        { title: 'Assess what exists', text: 'Document the current equipment, its condition and the parts that are hard to support.' },
-        { title: 'Find the constraints', text: 'Record shutdown windows, production targets and the risks of each change.' },
-        { title: 'Stage the migration', text: 'Split the change into steps that fit the shutdown windows the plant actually has.' },
-        { title: 'Plan verification', text: 'Agree how each stage is checked and documented before the next one starts.' }
-      ],
-      deliverables: ['Current-system assessment outline', 'Staged migration and dependency roadmap', 'Verification and documentation plan'],
-      boundaries: 'Equipment selection, installation and commissioning are agreed separately for each stage.',
-      relatedPrograms: ['modernization-roadmap', 'volume-repair']
     },
     {
       id: 'repair',
       title: 'Repair or replace assessment',
-      short: 'Decide on a failed motor',
+      label: 'Decision',
       summary: 'Compare repair and replacement paths for a failed or ageing motor.',
       description: 'Compare repair and replacement paths for a failed or ageing motor before committing budget or downtime.',
       inputs: ['Nameplate data: HP, voltage, frame, speed', 'Symptoms and failure history', 'Replacement lead time, if quoted'],
@@ -100,7 +117,7 @@ window.GIE_SEED = {
         { title: 'Your sites need one shared process', text: 'Different buildings need a common way to request and track repairs.' },
         { title: 'Your equipment is difficult to replace', text: 'Legacy or long-lead assets make predictable repair support more valuable.' }
       ],
-      relatedServices: ['repair', 'modernization']
+      relatedServices: ['ac-dc', 'rewinding', 'mechanical']
     },
     {
       id: 'planned-maintenance',
@@ -125,7 +142,7 @@ window.GIE_SEED = {
         { title: 'Failures arrive without warning', text: 'There is no trend data before a motor fails.' },
         { title: 'Shutdown windows are short', text: 'Work has to be planned well ahead to fit the available time.' }
       ],
-      relatedServices: ['repair', 'automation']
+      relatedServices: ['testing', 'mechanical', 'repair']
     },
     {
       id: 'modernization-roadmap',
@@ -150,11 +167,11 @@ window.GIE_SEED = {
         { title: 'One big changeover is not possible', text: 'Production cannot stop long enough for a single replacement.' },
         { title: 'Drawings are out of date', text: 'The documentation no longer matches what is installed.' }
       ],
-      relatedServices: ['modernization', 'integration', 'automation']
+      relatedServices: ['testing', 'repair']
     }
   ],
   options: {
-    equipmentTypes: ['Electric motor', 'Drive or VFD', 'PLC or control panel', 'HMI or SCADA', 'Production line', 'Other or not sure'],
+    equipmentTypes: ['Electric motor', 'Pump', 'Motor and pump set', 'Fan or blower', 'Drive or VFD', 'Other or not sure'],
     urgency: [
       { id: 'planned', label: 'Planned', text: 'More than a month away' },
       { id: 'soon', label: 'Soon', text: 'Within the next month' },
@@ -172,17 +189,17 @@ window.GIE_SEED = {
       createdAt: '2026-11-03T09:12:00',
       updatedAt: '2026-11-04T14:30:00',
       submittedAt: '2026-11-03T09:40:00',
-      service: 'modernization',
+      service: 'rewinding',
       program: '',
       step: 6,
-      equipment: { type: 'PLC or control panel', makeModel: 'Legacy PLC, model to confirm', quantity: 2, site: 'Packing hall, Line 3', description: 'Replace two unsupported PLC panels on the packing line in stages.', constraints: 'Weekend shutdowns only.' },
+      equipment: { type: 'Electric motor', makeModel: '200 HP, 460 V, frame 447T', quantity: 2, site: 'Packing hall, Line 3', description: 'Two conveyor drive motors with winding failures after a cooling fault.', constraints: 'Weekend shutdowns only.' },
       schedule: { urgency: 'planned', startDate: '2027-02-01', budget: '$50,000 to $250,000', notes: '' },
-      attachments: [{ name: 'line3-panel-photos.zip', size: 4812000 }, { name: 'io-list.xlsx', size: 38400 }],
+      attachments: [{ name: 'line3-motor-photos.zip', size: 4812000 }, { name: 'nameplate-data.xlsx', size: 38400 }],
       contact: { name: 'Dana Whitfield', company: 'Harlow Creek Packaging', email: 'd.whitfield@harlowcreekpack.com', phone: '+1 678 555 0142', method: 'Email' },
       assessment: null,
       history: [
         { status: 'draft', at: '2026-11-03T09:12:00', note: 'Draft started.' },
-        { status: 'submitted', at: '2026-11-03T09:40:00', note: 'Brief submitted.' },
+        { status: 'submitted', at: '2026-11-03T09:40:00', note: 'Request submitted.' },
         { status: 'in-review', at: '2026-11-04T14:30:00', note: 'Scope review started.' }
       ]
     },

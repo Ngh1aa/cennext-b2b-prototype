@@ -10,7 +10,7 @@ Every main workflow works end to end in the browser. There is no backend: data s
 
 ## Workflows
 
-- **Services** — `services.html` compares the four proposed services; `service.html?id=<id>` shows scope, process, deliverables, related programs and a CTA into the brief builder (with a not-found state).
+- **Services** — `services.html` lists the motor repair services; `service.html?id=<id>` shows the stages, what to bring, deliverables, related programs and a link into the quote form (with a not-found state).
 - **Programs** — `programs.html` lists three plant support programs; `program.html?id=<id>` shows flow, scope, fit signals and related services (with a not-found state).
 - **Repair vs. replace** — `repair-vs-replace.html#decision-tool` is a seven-question screening tool. It validates inline, explains the result and can carry it into a new brief.
 - **Project brief builder** — `rfq.html` has seven steps: service, equipment and site, timeline and budget, attachments (file names and sizes only, with remove), contact details, review and a confirmation with a reference. Drafts save automatically and resume after a reload.
@@ -20,15 +20,15 @@ Every main workflow works end to end in the browser. There is no backend: data s
 
 ## Data
 
-- `data.js` is the single seed file: services, programs, form options and two seeded requests (RFQ-1001 from Harlow Creek Packaging, and an unfinished draft RFQ-1002).
+- `data.js` is the single seed file: services, programs, form options and two seeded requests (RFQ-1001 from Harlow Creek Packaging, a made-up company, and an unfinished draft RFQ-1002).
 - `app.js` keeps user data in `sessionStorage` (key `gie-demo-state`), so it survives navigation and reload within one tab.
 - With `?demo=1`, the **Demo tools** panel offers **Reset demo data** and **Fail the next request**. The failure option makes the next load or submit fail once and shows a recoverable error with **Try again**.
 
 ## Files
 
-- `index.html`, `services.html`, `service.html`, `rfq.html`, `requests.html`, `request.html` and `contact.html` use the concept styling in `styles.css` and `app.css`.
-- `programs.html`, `program.html`, `repair-vs-replace.html` and `why-gie.html` keep the earlier GIE motor-repair styling (`styles.css`, `inner-pages.css`) with `app.css` added.
-- `script.js` handles navigation, photography and the service comparison picker.
+- Every product page uses one design: navy, amber and Barlow Condensed (`styles.css`, `inner-pages.css`, `app.css`, `flows.css`), with the same header and footer.
+- `flows.css` applies that design to the quote form, My requests, request detail, service detail and contact form. `index.html` also loads `photos.css` and `brief-fix.css`.
+- `script.js` handles navigation and photography.
 - `app.js` holds the store, simulated latency and failures, and every workflow.
 - The documentation pages (`design-system.html`, `component-states.html`, `sitemap.html`, `user-flow.html`, `prototype.html`) use `case-study.css`.
 - `rfq-checklist.txt` is the downloadable blank checklist.
@@ -53,4 +53,4 @@ NODE_PATH=<folder containing playwright> node tests/e2e.cjs
 
 ## Notes
 
-Photographs show an industry context, not G.I.E facilities or staff. The legacy pages still describe Gainesville Industrial Electric's motor-repair business; this is not a complete migration to the concept. The documentation pages are not linked from the product pages but stay available by direct URL. `BRIEF_COMPLIANCE.md` describes an earlier single-page landing page. Real-user validation has not been done.
+Photographs show an industry context, not G.I.E facilities or staff. The documentation pages are not linked from the product pages but stay available by direct URL. `BRIEF_COMPLIANCE.md` describes an earlier single-page landing page. Real-user validation has not been done.

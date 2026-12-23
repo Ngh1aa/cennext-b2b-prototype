@@ -10,12 +10,12 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8906/';
-const PAGES = ['index.html', 'services.html', 'service.html?id=automation', 'service.html?id=repair', 'service.html?id=missing',
+const PAGES = ['index.html', 'services.html', 'service.html?id=ac-dc', 'service.html?id=repair', 'service.html?id=missing',
   'programs.html', 'program.html?id=volume-repair', 'program.html?id=planned-maintenance', 'program.html?id=missing',
   'repair-vs-replace.html', 'why-gie.html', 'contact.html', 'rfq.html', 'requests.html', 'request.html?id=RFQ-1001',
   'request.html?id=RFQ-1002', 'request.html?id=missing', 'design-system.html', 'component-states.html', 'sitemap.html',
   'user-flow.html', 'prototype.html'];
-const PRODUCT_PAGES = ['index.html', 'services.html', 'service.html?id=automation', 'programs.html', 'program.html?id=volume-repair',
+const PRODUCT_PAGES = ['index.html', 'services.html', 'service.html?id=ac-dc', 'programs.html', 'program.html?id=volume-repair',
   'repair-vs-replace.html', 'why-gie.html', 'contact.html', 'rfq.html', 'requests.html', 'request.html?id=RFQ-1001', 'request.html?id=RFQ-1002'];
 const PROTOTYPE_WORDS = /prototype|demo data|sandbox|simulat|fictional|state lab|portfolio review|example data|browser tab/i;
 
@@ -28,6 +28,8 @@ async function check(name, fn) {
 (async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  // Photos and fonts come from other hosts; stub them so the run does not depend on the network.
+  await context.route((url) => /unsplash|pexels|googleapis|gstatic/.test(url.host), (route) => route.fulfill({ status: 200, contentType: /googleapis/.test(route.request().url()) ? 'text/css' : 'image/svg+xml', body: /googleapis/.test(route.request().url()) ? '' : '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6"/>' }));
   const page = await context.newPage();
   const consoleErrors = [];
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(`${page.url()}: ${m.text()}`); });
@@ -90,23 +92,35 @@ async function check(name, fn) {
   });
 
   await check('service detail shows scope, process, deliverables, related programs and CTA', async () => {
-    await go('service.html?id=integration');
-    await page.waitForSelector('h1:has-text("System integration")');
-    assert.equal(await page.locator('.c-process li').count(), 4);
-    assert.match(await text('.c-detail-aside'), /Typical deliverables/);
-    await page.click('.c-link-card');
-    await page.waitForSelector('h1:has-text("Modernization roadmap")');
-    await go('service.html?id=integration');
-    await page.waitForSelector('a:has-text("Start a brief for this service")');
-    await page.click('a:has-text("Start a brief for this service")');
+    await go('service.html?id=rewinding');
+    await page.waitForSelector('h1:has-text("Industrial motor rewinding")');
+    assert.equal(await page.locator('.service-stage').count(), 4);
+    assert.match(await text('.service-deliverables'), /Typical deliverables/i);
+    await page.click('.program-link');
+    await page.waitForSelector('h1:has-text("Volume repair program")');
+    await go('service.html?id=rewinding');
+    await page.click('a:has-text("Request a quote for this")');
     await page.waitForSelector('#f-service');
-    assert.equal(await page.locator('input[name="service"][value="integration"]').isChecked(), true);
+    assert.equal(await page.locator('input[name="service"][value="rewinding"]').isChecked(), true);
+  });
+
+  await check('every product page uses the same design: header, fonts and links', async () => {
+    for (const path of PRODUCT_PAGES) {
+      await go(path);
+      assert.equal(await page.locator('.site-nav .brand-mark').count(), 1, `${path} header`);
+      assert.equal(await page.locator('.site-footer').count(), 1, `${path} footer`);
+      const nav = await page.locator('#primary-nav a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+      assert.deepEqual(nav, ['services.html', 'programs.html', 'repair-vs-replace.html', 'why-gie.html', 'requests.html'], `${path} navigation`);
+      assert.equal(await page.locator('.nav-cta').getAttribute('href'), 'rfq.html', `${path} quote link`);
+      await page.waitForSelector('h1');
+      assert.match(await page.locator('h1').first().evaluate((h) => getComputedStyle(h).fontFamily), /Barlow/, `${path} heading font`);
+    }
   });
 
   await check('service detail not-found state', async () => {
     await go('service.html?id=missing');
-    await page.waitForSelector('h1:has-text("could not find that service")');
-    assert.equal(await page.locator('.ui-link-list a').count(), 4);
+    await page.waitForSelector('h1:has-text("Service not found")');
+    assert.equal(await page.locator('.program-link').count(), 5);
   });
 
   await check('programs list and program detail with not-found state', async () => {
@@ -116,7 +130,7 @@ async function check(name, fn) {
     await page.locator('#program-list .program-link').nth(1).click();
     await page.waitForSelector('h1:has-text("Planned maintenance program")');
     assert.equal(await page.locator('.program-card').count(), 4);
-    await page.click('a:has-text("Start a program brief")');
+    await page.click('a:has-text("Start a program request")');
     await page.waitForSelector('#f-service');
     assert.match(await page.locator('#f-program').inputValue(), /planned-maintenance/);
     await go('program.html?id=missing');
@@ -152,7 +166,7 @@ async function check(name, fn) {
     // Step 1: required service
     await page.click('#rfq-form button[type="submit"]');
     await page.waitForSelector('#rfq-errors:not([hidden])');
-    await page.check('input[name="service"][value="automation"]');
+    await page.check('input[name="service"][value="mechanical"]');
     await page.waitForSelector('#rfq-save[data-state="saved"]');
     reference = (await text('#rfq-save')).match(/RFQ-\d+/)[0];
     await page.click('#rfq-form button[type="submit"]');
@@ -162,8 +176,8 @@ async function check(name, fn) {
     await page.locator('#f-description').blur();
     await page.waitForSelector('#f-description-error:not([hidden])');
     assert.equal(await page.locator('#f-description').getAttribute('aria-invalid'), 'true');
-    await page.fill('#f-description', 'Connect the new palletiser to the existing line controls.');
-    await page.selectOption('#f-type', 'Production line');
+    await page.fill('#f-description', 'Bearing noise and rising temperature on the conveyor motor.');
+    await page.selectOption('#f-type', 'Motor and pump set');
     await page.fill('#f-site', 'Packing hall');
     await page.fill('#f-quantity', '2');
     await page.click('#rfq-form button[type="submit"]');
@@ -184,7 +198,7 @@ async function check(name, fn) {
     await page.click('#rfq-form button[type="submit"]');
     // Step 4: attachments, names only, list and remove
     await page.waitForSelector('.c-dropzone');
-    assert.match(await text('.c-files'), /No files added/);
+    assert.match(await text('.c-files'), /No files added/i);
     await page.setInputFiles('#f-files', [
       { name: 'layout.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') },
       { name: 'io-list.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') }
@@ -231,7 +245,7 @@ async function check(name, fn) {
   await check('my requests: list, filters, search empty state and submitted status', async () => {
     await go('requests.html');
     await page.waitForSelector('.c-request-row');
-    assert.match(await text(`.c-request-row:has-text("${reference}")`), /Submitted/);
+    assert.match(await text(`.c-request-row:has-text("${reference}")`), /Submitted/i);
     await page.click('[data-filter="draft"]');
     await page.waitForFunction(() => [...document.querySelectorAll('.c-request-row .ui-badge')].every((b) => b.textContent === 'Draft'));
     await page.fill('#request-search', 'zzzz-no-match');
@@ -248,7 +262,7 @@ async function check(name, fn) {
     await page.waitForSelector('dialog[open]');
     await page.click('dialog [data-value="ok"]');
     await page.waitForSelector('.c-timeline__item.is-withdrawn');
-    assert.match(await text('.c-detail-meta'), /Withdrawn/);
+    assert.match(await text('.c-detail-meta'), /Withdrawn/i);
     await page.click('[data-action="duplicate"]');
     await page.waitForURL(/rfq\.html\?id=RFQ-\d+/);
     await page.waitForSelector('#rfq-step-title');
@@ -304,7 +318,7 @@ async function check(name, fn) {
     await page.click('#contact-retry');
     await page.waitForSelector('#contact-success:not([hidden])');
     assert.match(await text('#contact-success'), /MSG-0001/);
-    assert.match(await text('#contact-success'), /Message saved/);
+    assert.match(await text('#contact-success'), /Message saved/i);
     assert.doesNotMatch(await text('#contact-success'), PROTOTYPE_WORDS);
   });
 

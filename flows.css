@@ -1,0 +1,120 @@
+/* The original GIE look (navy, amber, Barlow Condensed) for the pages that hold
+   forms, requests and service details. Loaded after app.css. */
+.gie-flow.concept-site{--c-bg:var(--paper);--c-surface:#fffdf8;--c-ink:var(--ink);--c-muted:#46524e;--c-accent:#8a4d12;--c-line:rgba(9,27,42,.2);--c-focus:var(--ink);--c-info-bg:var(--blue);--c-ok:#0c5a4e;--c-ok-bg:#dcebe4;--c-neutral-bg:var(--paper-deep);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;line-height:1.6}
+.gie-flow.concept-site h1,.gie-flow.concept-site h2,.gie-flow.concept-site h3{font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+.gie-flow.concept-site h2{font-size:clamp(34px,3.4vw,48px)}
+.gie-flow.concept-site h3{font-size:24px}
+.page-hero--short{min-height:460px}
+.page-hero--short .page-hero__inner{padding-block:84px 58px}
+.page-hero__aside .text-link{color:var(--amber);font-weight:800}
+
+/* Buttons match .btn */
+.gie-flow.concept-site .c-button{min-height:50px;padding:0 22px;gap:12px;border-radius:0;background:var(--ink);border:1px solid var(--ink);color:var(--paper);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;transition:background .2s,color .2s}
+.gie-flow.concept-site .c-button:hover{background:#1e4d66;border-color:#1e4d66}
+.gie-flow.concept-site .c-button-secondary{background:transparent;color:var(--ink);border-color:rgba(9,27,42,.55)}
+.gie-flow.concept-site .c-button-secondary:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.gie-flow.concept-site .c-button[disabled]{background:transparent;border-color:rgba(9,27,42,.25);color:#5a6661}
+.gie-flow .c-text-link{border-color:var(--amber)}
+.gie-flow .c-text-button,.gie-flow .c-text-link{font-size:14px;font-weight:700}
+
+/* Panels, fields and choices */
+.gie-flow .c-form-panel,.gie-flow .c-scope-document{background:var(--blue);border:1px solid rgba(9,27,42,.16);border-radius:0;padding:38px}
+.gie-flow .c-scope-document{background:var(--paper-deep)}
+.gie-flow.concept-site input:not([type=radio]):not([type=checkbox]),.gie-flow.concept-site select,.gie-flow.concept-site textarea{border:1px solid rgba(9,27,42,.45);border-radius:0;background:#fffdf8;color:var(--ink)}
+.gie-flow .c-field>label,.gie-flow.concept-site legend.c-choice__legend{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--ink)}
+.gie-flow.concept-site legend:not(.c-choice__legend){font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:42px;line-height:1;letter-spacing:-.01em}
+.gie-flow .c-choice__card{border-radius:0;border-color:rgba(9,27,42,.45);background:#fffdf8}
+.gie-flow .c-choice__card:has(input:checked){border-color:var(--ink);background:var(--amber)}
+.gie-flow .c-choice__card input{accent-color:var(--ink)}
+.gie-flow .c-choice__card:has(input:checked) .c-choice__text{color:var(--ink)}
+.gie-flow .c-dropzone{border-radius:0;border-color:rgba(9,27,42,.45);background:#fffdf8}
+.gie-flow .c-dropzone:hover,.gie-flow .c-dropzone.is-over{border-color:var(--ink);background:var(--amber-soft)}
+.gie-flow .c-dropzone__title{color:var(--ink)}
+.gie-flow .c-errors,.gie-flow .ui-note,.gie-flow .ui-empty,.gie-flow .ui-state--error,.gie-flow .ui-badge,.ui-dialog,.ui-toast,.ui-demo-tools{border-radius:0}
+.gie-flow .c-errors h2{font-size:28px}
+.gie-flow .c-step-title,.gie-flow .c-confirm .c-step-title{font-size:clamp(38px,4vw,54px)!important;letter-spacing:-.01em!important}
+.gie-flow .ui-note{background:var(--amber-soft);border-color:rgba(9,27,42,.2)}
+.gie-flow .c-document-label{font-family:var(--font-meta);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#7a4510}
+
+/* Steps */
+.gie-flow .c-rfq{padding-block:0;border:0}
+.gie-flow .c-stepper__no{border-radius:0;font-family:var(--font-meta);background:transparent}
+.gie-flow .c-stepper__item.is-current .c-stepper__static{color:var(--ink);font-weight:800}
+.gie-flow .c-stepper__item.is-current .c-stepper__no{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.gie-flow .c-stepper__item.is-done .c-stepper__no{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.gie-flow .c-meter,.gie-flow .c-meter span{border-radius:0}
+.gie-flow .c-meter span{background:var(--amber)}
+.gie-flow .c-rfq-aside .c-aside-note h2{font-size:26px}
+.gie-flow .ui-review-head h3{font-size:26px}
+
+/* My requests */
+.gie-flow .c-requests{padding-block:0;border:0}
+.gie-flow .c-chip{border-radius:0;background:transparent;border-color:rgba(9,27,42,.4);font-weight:700}
+.gie-flow .c-chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.gie-flow .c-chip[aria-pressed=true] span{color:var(--amber)}
+.gie-flow .c-request-row{padding:24px 12px;transition:background .2s}
+.gie-flow .c-request-row:hover{background:rgba(255,253,248,.8)}
+.gie-flow .c-request-row__id{font-family:var(--font-meta);color:#7a4510}
+.gie-flow .c-request-row__title{font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.05;letter-spacing:0}
+
+/* One request: dark header, then status and details */
+.gie-flow .c-request-page{padding-block:0 112px;border:0}
+.gie-flow .c-detail-head{margin-top:0;padding:72px 0 56px;color:var(--paper);background:var(--ink);box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
+.gie-flow .c-detail-head .c-document-label{color:var(--amber)}
+.gie-flow.concept-site .c-detail-title{font-size:clamp(44px,5.6vw,82px)!important;line-height:.94}
+.gie-flow .c-detail-head p,.gie-flow .c-detail-head .c-small{color:rgba(246,242,233,.82)}
+.gie-flow.concept-site .c-detail-head .c-button{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.gie-flow.concept-site .c-detail-head .c-button:hover{background:var(--white);border-color:var(--white)}
+.gie-flow.concept-site .c-detail-head .c-button-secondary{background:transparent;border-color:rgba(246,242,233,.5);color:var(--paper)}
+.gie-flow.concept-site .c-detail-head .c-button-secondary:hover{background:var(--paper);color:var(--ink)}
+.gie-flow.concept-site .c-detail-head .c-button[disabled]{background:transparent;border-color:rgba(246,242,233,.28);color:rgba(246,242,233,.68)}
+.gie-flow .c-detail-head .ui-badge--muted{color:var(--paper)}
+.gie-flow .c-detail-grid--request{margin-top:72px}
+.gie-flow .c-timeline__dot{border-radius:0}
+.gie-flow .c-timeline__item.is-current .c-timeline__dot{border-color:var(--ink);background:var(--amber);box-shadow:none}
+.gie-flow .c-timeline__item.is-done .c-timeline__dot{border-color:var(--ink);background:var(--ink)}
+.gie-flow .c-timeline__item.is-done:not(:last-child)::after{background:var(--ink)}
+.gie-flow .c-timeline__item h3{font-size:22px}
+.gie-flow .c-timeline__item.is-todo h3{font-weight:700}
+.gie-flow .c-request-page .ui-state{padding-block:112px 0}
+
+/* Service detail */
+.service-stage{min-height:220px}
+.service-lists{display:grid;grid-template-columns:1fr 1fr;gap:72px}
+.service-lists h2{font-size:clamp(38px,4vw,58px)}
+.service-deliverables{padding-left:72px;border-left:1px solid var(--line)}
+.brief-points{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--line)}
+.brief-points li{position:relative;padding:18px 0 18px 32px;border-bottom:1px solid var(--line);line-height:1.6}
+.brief-points li::before{content:"\2713";position:absolute;left:4px;color:#7a4510;font-weight:900}
+.ui-notfound__list{margin-top:48px}
+.ui-notfound__list .fit-card h3{font-size:28px}
+
+/* Contact page */
+.contact-layout .quote-panel.gie-flow{background:var(--blue);padding:38px}
+.quote-panel .form-note{margin-top:28px!important;padding-top:22px;border-top:1px solid rgba(9,27,42,.2);font-size:14px}
+.quote-panel .form-note a{font-weight:800;border-bottom:1px solid currentColor}
+.emergency-strip a{min-height:44px;display:inline-flex;align-items:center}
+.program-card strong a{min-height:44px;display:inline-flex;align-items:center}
+
+/* Home */
+.page-home .capability-card{display:block}
+.page-home .hero--brief .hero__inner{padding-bottom:72px}
+.page-home .brief-program-box{display:flex;justify-content:space-between;gap:20px;transition:background .18s,color .18s}
+.page-home .brief-program-box:hover{background:var(--amber);color:var(--ink)}
+.page-home .brief-trust-badges div,.page-home .comparison-table{font-size:12px}
+.page-home .brief-copy a.btn{border:1px solid transparent}
+.page-home .brief-copy a.btn:hover{color:var(--paper)}
+
+@media (max-width:900px){.service-lists{grid-template-columns:1fr;gap:56px}.service-deliverables{padding-left:0;border-left:0}.contact-layout>*{min-width:0}}
+@media (max-width:720px){
+  .page-hero--short{min-height:400px}
+  .gie-flow .c-form-panel,.gie-flow .c-scope-document,.contact-layout .quote-panel.gie-flow{padding:24px 18px}
+  .gie-flow .c-request-row__title{font-size:24px}
+  .gie-flow .c-detail-head{padding-block:48px 40px}
+  .gie-flow .c-request-page{padding-bottom:80px}
+  .gie-flow .c-detail-grid--request{margin-top:40px}
+}
+.inner-page .section-label--light,.page-home .section-label--light{color:var(--amber-soft)}
+.gie-flow .c-choice{margin-bottom:26px}
+.site-footer .inner-footer-links{gap:0 18px;max-width:460px}
+@media (max-width:720px){.inner-page .site-footer__inner{padding-block:40px}}
