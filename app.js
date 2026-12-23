@@ -76,15 +76,12 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const params = new URLSearchParams(location.search);
-  const isConcept = document.body.classList.contains('concept-site');
   const page = document.body.dataset.page || '';
   const nowIso = () => new Date().toISOString();
   const serviceById = (id) => SEED.services.find((s) => s.id === id);
   const programById = (id) => SEED.programs.find((p) => p.id === id);
   const serviceTitle = (id) => (id === 'unsure' ? 'Not sure yet' : (serviceById(id)?.title || 'Not chosen'));
-  const btnClass = (kind) => isConcept
-    ? (kind === 'primary' ? 'c-button' : kind === 'danger' ? 'c-button c-button-danger' : 'c-button c-button-secondary')
-    : (kind === 'primary' ? 'btn btn-dark' : kind === 'danger' ? 'btn btn-dark ui-btn-danger' : 'btn ui-btn-ghost');
+  const btnClass = (kind) => (kind === 'primary' ? 'btn btn-dark' : kind === 'danger' ? 'btn btn-dark ui-btn-danger' : 'btn ui-btn-ghost');
 
   function formatDate(iso, withTime = true) {
     if (!iso) return 'Not set';
@@ -240,7 +237,7 @@
     const urgency = SEED.options.urgency.find((u) => u.id === request.schedule.urgency);
     return [
       { step: 1, title: 'Service', rows: [['Service', serviceTitle(request.service)], ['Related program', programById(request.program)?.title || 'None']] },
-      { step: 2, title: 'Equipment and site', rows: [['Equipment type', request.equipment.type || 'Not provided'], ['Make or model', request.equipment.makeModel || 'Not provided'], ['Quantity', String(request.equipment.quantity || '')], ['Site or area', request.equipment.site || 'Not provided'], ['What needs to change', request.equipment.description || 'Not provided'], ['Site constraints', request.equipment.constraints || 'Not provided']] },
+      { step: 2, title: 'Equipment and site', rows: [['Equipment type', request.equipment.type || 'Not provided'], ['Make or model', request.equipment.makeModel || 'Not provided'], ['Quantity', String(request.equipment.quantity || '')], ['Site or area', request.equipment.site || 'Not provided'], ['What the motor is doing', request.equipment.description || 'Not provided'], ['Site constraints', request.equipment.constraints || 'Not provided']] },
       { step: 3, title: 'Timeline and budget', rows: [['Urgency', urgency ? `${urgency.label}: ${urgency.text}` : 'Not provided'], ['Target start', request.schedule.startDate ? formatDate(request.schedule.startDate, false) : 'Not set'], ['Budget range', request.schedule.budget || 'Not provided'], ['Notes', request.schedule.notes || 'Not provided']] },
       { step: 4, title: 'Attachments', rows: [['Files', request.attachments.length ? request.attachments.map((f) => `${f.name} (${formatBytes(f.size)})`).join('\n') : 'No files added']] },
       { step: 5, title: 'Contact details', rows: [['Name', request.contact.name || 'Not provided'], ['Company', request.contact.company || 'Not provided'], ['Work email', request.contact.email || 'Not provided'], ['Phone', request.contact.phone || 'Not provided'], ['Preferred contact', request.contact.method || 'Email']] }
@@ -253,12 +250,12 @@
     </section>`).join('') + (request.assessment ? `<section class="ui-review-section"><div class="ui-review-head"><h3>Repair or replace screening</h3></div><dl class="c-review-values"><dt>Result</dt><dd>${esc(request.assessment.verdict)}</dd><dt>Answers</dt><dd>${esc(request.assessment.summary)}</dd></dl></section>` : '');
 
   function downloadText(request) {
-    const text = [`G.I.E PROJECT BRIEF ${request.id}`, `Status: ${request.status}`, '']
+    const text = [`GIE REPAIR REQUEST ${request.id}`, `Status: ${request.status}`, '']
       .concat(requestSections(request).flatMap((s) => [`== ${s.title} ==`, ...s.rows.map(([k, v]) => `${k}: ${v}`), '']))
       .join('\n');
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
-    link.href = url; link.download = `gie-brief-${request.id.toLowerCase()}.txt`;
+    link.href = url; link.download = `gie-request-${request.id.toLowerCase()}.txt`;
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -269,33 +266,23 @@
     const id = params.get('id');
     const render = (service) => {
       if (!service) {
-        document.title = 'Service not found | G.I.E';
-        view.innerHTML = `<section class="c-container c-section c-detail-intro"><a class="c-breadcrumb" href="services.html">Services /</a><h1>We could not find that service.</h1><p class="c-lead">The link may be out of date${id ? ` (“${esc(id)}”)` : ''}. Choose one of our services below.</p>
-          <ul class="ui-link-list">${SEED.services.map((s) => `<li><a href="service.html?id=${s.id}">${esc(s.title)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`;
+        document.title = 'Service not found | Gainesville Industrial Electric';
+        view.innerHTML = `<section class="inner-section ui-notfound"><div class="container"><div class="kicker">Services</div><h1>Service not found.</h1><p>The service${id ? ` “${esc(id)}”` : ''} does not exist or the link is out of date. Choose one of these instead.</p>
+          <div class="fit-grid ui-notfound__list">${SEED.services.map((s) => `<a class="fit-card program-link" href="service.html?id=${s.id}"><div class="micro-label">${esc(s.label)}</div><h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p><span class="program-link__go">View service <span aria-hidden="true">↗</span></span></a>`).join('')}</div></div></section>`;
         return;
       }
-      document.title = `${service.title} | G.I.E`;
+      document.title = `${service.title} | Gainesville Industrial Electric`;
       const programs = service.relatedPrograms.map(programById).filter(Boolean);
+      const list = (items) => `<ul class="brief-points">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
       view.innerHTML = `
-        <section class="c-container c-section c-detail-intro"><a class="c-breadcrumb" href="services.html">Services /</a><h1>${esc(service.title)}</h1><p class="c-lead">${esc(service.description)}</p>
-          <div class="ui-actions"><a class="c-button" href="rfq.html?service=${service.id}">Start a brief for this service <span aria-hidden="true">↗</span></a><a class="c-text-link" href="services.html?service=${service.id}">Compare with other services</a></div></section>
-        <section class="c-container c-section c-detail-grid" aria-label="Service detail">
-          <div class="c-detail-main">
-            <h2>How the scope is built</h2>
-            <ol class="c-process">${service.process.map((p, i) => `<li><span class="c-process__no">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div></li>`).join('')}</ol>
-          </div>
-          <aside class="c-scope-document c-detail-aside">
-            <h2>Scope at a glance</h2>
-            <div class="c-scope-block"><h3>Bring what you know</h3><ul>${service.inputs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="c-scope-block"><h3>Typical deliverables</h3><ul>${service.deliverables.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div class="c-scope-boundary"><h3>Agree before implementation</h3><p>${esc(service.boundaries)}</p></div>
-          </aside>
-        </section>
-        <section class="c-container c-section" aria-labelledby="related-title"><h2 id="related-title">Related programs</h2>
-          ${programs.length ? `<div class="c-card-grid">${programs.map((p) => `<a class="c-link-card" href="program.html?id=${p.id}"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="c-link-card__go">View program <span aria-hidden="true">↗</span></span></a>`).join('')}</div>`
-            : `<div class="ui-empty"><h3>No related programs yet</h3><p>This service is usually scoped as a one-off project.</p></div>`}
-        </section>
-        <section class="c-container c-section c-scope-end"><h2>Ready to describe your project?</h2><p>The brief builder walks you through equipment, timing, attachments and contact details. Your draft saves as you go, so you can stop and come back to it.</p><a class="c-button" href="rfq.html?service=${service.id}">Start this brief <span aria-hidden="true">↗</span></a></section>`;
+        <section class="page-hero services-hero"><div class="container page-hero__inner"><div><a class="ui-crumb" href="services.html">Services /</a><div class="page-hero__kicker">${esc(service.label)}</div><h1>${esc(service.title)}</h1><p class="page-hero__lead">${esc(service.description)}</p><div class="ui-actions"><a class="btn btn-primary" href="rfq.html?service=${service.id}">Request a quote for this <span>↗</span></a></div></div><aside class="page-hero__aside"><div class="page-hero__meta">Before you start</div><p>${esc(service.boundaries)}</p></aside></div></section>
+        <section class="inner-section inner-section--deep"><div class="container"><div class="section-head"><div><div class="kicker kicker--light">How it works</div><h2>Four stages, one clear scope.</h2></div><p>You know what happens at each stage before the motor leaves your plant.</p></div>
+          <div class="program-flow">${service.process.map((s, i) => `<article class="program-card service-stage"><span class="step-no">${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></article>`).join('')}</div></div></section>
+        <section class="inner-section"><div class="container service-lists"><div><div class="kicker">What to bring</div><h2>Start with what you know.</h2>${list(service.inputs)}</div><div class="service-deliverables"><div class="kicker">What you get back</div><h2>Typical deliverables.</h2>${list(service.deliverables)}</div></div></section>
+        <section class="inner-section inner-section--blue"><div class="container"><div class="section-head"><div><div class="kicker">Related programs</div><h2>When it happens every month.</h2></div><p>Repeat work can run as a program instead of one job at a time.</p></div>
+          <div class="fit-grid">${programs.map((p) => `<a class="fit-card program-link" href="program.html?id=${p.id}"><div class="micro-label">Program</div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="program-link__go">View program <span aria-hidden="true">↗</span></span></a>`).join('')}</div></div></section>
+        <section class="contact-section"><div class="container contact-section__inner"><div class="contact-section__copy"><h2>Tell us what the motor is doing.</h2><p class="contact-section__lead">The request form carries this service over, so you only add the motor, the site and the timing.</p><a class="btn btn-dark" href="rfq.html?service=${service.id}">Start a request <span>↗</span></a></div>
+          <div class="contact-section__details"><div class="contact-detail"><span>Other services</span>${SEED.services.filter((s) => s.id !== service.id).map((s) => `<a href="service.html?id=${s.id}">${esc(s.title)}</a>`).join('')}</div></div></div></section>`;
     };
     load(view, 'Loading service…', () => serviceById(id), render, 'We could not load this service.');
   }
@@ -331,8 +318,8 @@
         <section class="inner-section inner-section--blue"><div class="container feature-split"><div class="feature-split__sticky"><div class="kicker">Is this for your plant?</div><h2>Signals that this program fits.</h2></div>
           <div class="feature-stack">${program.signals.map((s, i) => `<div class="feature-row"><span class="step-no">${'ABC'[i] || i + 1}</span><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`).join('')}</div></div></section>
         <section class="inner-section inner-section--paper-deep"><div class="container"><div class="section-head"><div><div class="kicker">Related services</div><h2>Services used in this program.</h2></div></div>
-          ${services.length ? `<div class="fit-grid">${services.map((s) => `<a class="fit-card program-link" href="service.html?id=${s.id}"><div class="micro-label">Service</div><h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p><span class="program-link__go">View service <span aria-hidden="true">↗</span></span></a>`).join('')}</div>` : '<div class="ui-empty"><h3>No related services</h3><p>This program stands on its own.</p></div>'}</div></section>
-        <section class="contact-section"><div class="container contact-section__inner"><div class="contact-section__copy"><h2>Start a brief for this program.</h2><p class="contact-section__lead">The brief builder carries the program into your request, so you only add what is specific to your plant.</p><a class="btn btn-dark" href="rfq.html?program=${program.id}">Start a program brief <span>↗</span></a></div>
+          ${services.length ? `<div class="fit-grid">${services.map((s) => `<a class="fit-card program-link" href="service.html?id=${s.id}"><div class="micro-label">${esc(s.label)}</div><h3>${esc(s.title)}</h3><p>${esc(s.summary)}</p><span class="program-link__go">View service <span aria-hidden="true">↗</span></span></a>`).join('')}</div>` : '<div class="ui-empty"><h3>No related services</h3><p>This program stands on its own.</p></div>'}</div></section>
+        <section class="contact-section"><div class="container contact-section__inner"><div class="contact-section__copy"><h2>Start a request for this program.</h2><p class="contact-section__lead">The request form carries the program into your request, so you only add what is specific to your plant.</p><a class="btn btn-dark" href="rfq.html?program=${program.id}">Start a program request <span>↗</span></a></div>
           <div class="contact-section__details"><div class="contact-detail"><span>Other programs</span>${SEED.programs.filter((p) => p.id !== program.id).map((p) => `<a href="program.html?id=${p.id}">${esc(p.title)}</a>`).join('')}</div></div></div></section>`;
     }, 'We could not load this program.');
   }
@@ -407,7 +394,7 @@
         <div class="rvr-reasons"><div><h4>Points toward repair</h4>${assessment.repair.length ? `<ul>${assessment.repair.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p>None from your answers.</p>'}</div>
         <div><h4>Points toward replacement</h4>${assessment.replace.length ? `<ul>${assessment.replace.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p>None from your answers.</p>'}</div></div>
         <p class="rvr-note">A screening aid, not a quote. Final feasibility depends on inspecting the actual motor.</p>
-        <div class="ui-actions"><button type="button" class="btn btn-dark" id="rvr-carry">Carry this into a project brief <span>↗</span></button><button type="button" class="btn ui-btn-ghost" id="rvr-reset">Start over</button></div>`;
+        <div class="ui-actions"><button type="button" class="btn btn-dark" id="rvr-carry">Carry this into a request <span>↗</span></button><button type="button" class="btn ui-btn-ghost" id="rvr-reset">Start over</button></div>`;
       $('#rvr-carry').addEventListener('click', () => {
         const request = blankRequest();
         request.service = 'repair';
@@ -485,9 +472,9 @@
         validate: (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 999 ? '' : 'Enter a whole number from 1 to 999.'; } },
       { name: 'site', path: 'equipment.site', kind: 'text', label: 'Site or area', required: true, maxlength: 120, autocomplete: 'off', placeholder: 'For example, Packing hall, Line 3',
         validate: (v) => (v.trim().length >= 2 ? '' : 'Enter the site or area where the equipment is.') },
-      { name: 'description', path: 'equipment.description', kind: 'textarea', label: 'What needs to change?', required: true, maxlength: 1500,
-        help: 'A short description is enough. Avoid confidential information.',
-        validate: (v) => (v.trim().length >= 20 ? '' : `Describe the change in at least 20 characters (${v.trim().length} so far).`) },
+      { name: 'description', path: 'equipment.description', kind: 'textarea', label: 'What is the motor doing?', required: true, maxlength: 1500,
+        help: 'Noise, heat, vibration, trips or visible damage. A short description is enough. Avoid confidential information.',
+        validate: (v) => (v.trim().length >= 20 ? '' : `Describe the problem in at least 20 characters (${v.trim().length} so far).`) },
       { name: 'constraints', path: 'equipment.constraints', kind: 'textarea', label: 'Site constraints', required: false, maxlength: 600, rows: 3, placeholder: 'Access, shutdown windows, safety rules' }
     ],
     3: [
@@ -647,7 +634,7 @@
 
     function renderAttachments() {
       const list = request.attachments;
-      return `<div class="c-field"><p class="c-field-help" id="files-help">Add drawings, photos or I/O lists. Only the file name and size are recorded with your brief; the files themselves are shared later. Up to ${MAX_FILES} files, ${formatBytes(MAX_FILE_BYTES)} each.</p>
+      return `<div class="c-field"><p class="c-field-help" id="files-help">Add nameplate photos, drawings or test reports. Only the file name and size are recorded with your request; the files themselves are shared later. Up to ${MAX_FILES} files, ${formatBytes(MAX_FILE_BYTES)} each.</p>
         <label class="c-dropzone" for="f-files"><span class="c-dropzone__title">Choose files</span><span class="c-dropzone__text">or drop them here</span></label>
         <input id="f-files" class="ui-visually-hidden-input" type="file" multiple aria-describedby="files-help f-files-error">
         <p id="f-files-error" class="c-field-error" role="alert" hidden></p></div>
@@ -680,10 +667,10 @@
     }
     function renderConfirmation() {
       return `<div class="c-confirm"><p class="c-document-label">Reference ${esc(request.id)}</p>
-        <h2 id="rfq-step-title" class="c-step-title" tabindex="-1">Brief submitted.</h2>
-        <p>Your brief is saved with reference <strong>${esc(request.id)}</strong>. You can review it under My requests.</p>
+        <h2 id="rfq-step-title" class="c-step-title" tabindex="-1">Request submitted.</h2>
+        <p>Your request is saved with reference <strong>${esc(request.id)}</strong>. You can review it under My requests.</p>
         <p>Next step: download a copy for your records and share it with your maintenance or engineering lead, along with the drawings and photos you listed.</p>
-        <div class="c-form-actions"><a class="c-button" href="request.html?id=${encodeURIComponent(request.id)}">View request status <span aria-hidden="true">↗</span></a><a class="c-button c-button-secondary" href="requests.html">My requests</a><button type="button" class="c-text-button" data-download>Download a copy</button><a class="c-text-button" href="rfq.html?new=1">Start another brief</a></div></div>`;
+        <div class="c-form-actions"><a class="c-button" href="request.html?id=${encodeURIComponent(request.id)}">View request status <span aria-hidden="true">↗</span></a><a class="c-button c-button-secondary" href="requests.html">My requests</a><button type="button" class="c-text-button" data-download>Download a copy</button><a class="c-text-button" href="rfq.html?new=1">Start another request</a></div></div>`;
     }
 
     function render() {
@@ -693,7 +680,7 @@
       let body = (RFQ_FIELDS[current] || []).map((f) => fieldHtml(f, request)).join('');
       if (current === 1 && request.assessment) body = `<div class="ui-note"><strong>Screening result carried over:</strong> ${esc(request.assessment.verdict)}. ${esc(request.assessment.summary)}.</div>` + body;
       if (current === 2 && request.assessment) body = `<div class="ui-note"><strong>From the screening tool:</strong> ${esc(request.assessment.verdict)}.</div>` + body;
-      if (current === 3) body += request.schedule.urgency === 'urgent' ? '<div class="ui-note" id="urgent-note">Equipment down now? Keep this brief short: the failed equipment, the site and a phone number for the person on site. You can add detail later.</div>' : '';
+      if (current === 3) body += request.schedule.urgency === 'urgent' ? '<div class="ui-note" id="urgent-note">Equipment down now? Keep this request short: the failed equipment, the site and a phone number for the person on site. You can add detail later.</div>' : '';
       if (current === 4) body = renderAttachments();
       panel.innerHTML = stepShell(current, body, { next: current === 5 ? 'Review request' : 'Continue' });
     }
@@ -765,7 +752,7 @@
         request.submittedAt = at;
         request.updatedAt = at;
         request.step = 6;
-        request.history.push({ status: 'submitted', at, note: 'Brief submitted.' });
+        request.history.push({ status: 'submitted', at, note: 'Request submitted.' });
         update((state) => {
           const index = state.requests.findIndex((r) => r.id === request.id);
           if (index >= 0) state.requests[index] = clone(request); else state.requests.push(clone(request));
@@ -795,7 +782,7 @@
       if (id) {
         const found = state.requests.find((r) => r.id === id);
         if (!found) {
-          root.innerHTML = `<div class="ui-state ui-state--empty"><h2>We could not find request ${esc(id)}.</h2><p>It may have been discarded, or the link was opened in a different browser session.</p><div class="ui-actions"><a class="c-button" href="rfq.html?new=1">Start a new brief <span aria-hidden="true">↗</span></a><a class="c-button c-button-secondary" href="requests.html">My requests</a></div></div>`;
+          root.innerHTML = `<div class="ui-state ui-state--empty"><h2>We could not find request ${esc(id)}.</h2><p>It may have been discarded, or the link was opened in a different browser session.</p><div class="ui-actions"><a class="c-button" href="rfq.html?new=1">Start a new request <span aria-hidden="true">↗</span></a><a class="c-button c-button-secondary" href="requests.html">My requests</a></div></div>`;
           return;
         }
         request = clone(found);
@@ -817,7 +804,7 @@
           persisted = true;
           current = Math.min(6, request.step || 1);
           setUrl();
-          showBanner(`<p>You are continuing draft <strong>${esc(active.id)}</strong> from earlier.</p><a class="c-text-link" href="rfq.html?new=1">Start a new brief instead</a>`);
+          showBanner(`<p>You are continuing draft <strong>${esc(active.id)}</strong> from earlier.</p><a class="c-text-link" href="rfq.html?new=1">Start a new request instead</a>`);
           saveStatus.textContent = `Editing draft ${active.id}. Changes save automatically.`;
         } else {
           request = blankRequest();
@@ -849,7 +836,7 @@
     function renderList(requests) {
       const sorted = [...requests].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
       if (!sorted.length) {
-        view.innerHTML = `<div class="ui-empty"><h2>No requests yet</h2><p>Briefs you start or submit will appear here.</p><a class="c-button" href="rfq.html?new=1">Prepare a project brief <span aria-hidden="true">↗</span></a></div>`;
+        view.innerHTML = `<div class="ui-empty"><h2>No requests yet</h2><p>Requests you start or submit will appear here.</p><a class="c-button" href="rfq.html?new=1">Start a request <span aria-hidden="true">↗</span></a></div>`;
         return;
       }
       const count = (key) => sorted.filter((r) => (key === 'all' ? true : key === 'active' ? ['submitted', 'in-review'].includes(r.status) : r.status === key)).length;
@@ -909,11 +896,11 @@
     const id = params.get('id');
     const render = (request) => {
       if (!request) {
-        document.title = 'Request not found | G.I.E';
-        view.innerHTML = `<div class="ui-state ui-state--empty"><h1 class="c-detail-title">Request not found.</h1><p>${id ? `There is no request ${esc(id)}.` : 'No request reference was given.'} Check the reference, or open My requests to see every brief.</p><div class="ui-actions"><a class="c-button" href="requests.html">Back to my requests <span aria-hidden="true">↗</span></a></div></div>`;
+        document.title = 'Request not found | Gainesville Industrial Electric';
+        view.innerHTML = `<div class="ui-state ui-state--empty"><h1 class="c-detail-title">Request not found.</h1><p>${id ? `There is no request ${esc(id)}.` : 'No request reference was given.'} Check the reference, or open My requests to see every request.</p><div class="ui-actions"><a class="c-button" href="requests.html">Back to my requests <span aria-hidden="true">↗</span></a></div></div>`;
         return;
       }
-      document.title = `${request.id} | My requests | G.I.E`;
+      document.title = `${request.id} | My requests | Gainesville Industrial Electric`;
       const isDraft = request.status === 'draft';
       const canWithdraw = ['submitted', 'in-review'].includes(request.status);
       view.innerHTML = `
@@ -927,7 +914,7 @@
         </div>
         <div id="action-error" class="c-errors" tabindex="-1" role="alert" hidden><h2>That action did not complete.</h2><p>We couldn't reach the server. Nothing changed.</p><button type="button" class="c-button" data-action="retry">Try again</button></div>
         <div class="c-detail-grid c-detail-grid--request">
-          <section class="c-detail-aside c-scope-document" aria-labelledby="timeline-title"><h2 id="timeline-title">Status</h2>${timelineHtml(request)}<p class="c-small">Status updates appear here as the brief moves forward.</p></section>
+          <section class="c-detail-aside c-scope-document" aria-labelledby="timeline-title"><h2 id="timeline-title">Status</h2>${timelineHtml(request)}<p class="c-small">Status updates appear here as the request moves forward.</p></section>
           <section class="c-detail-main c-form-panel" aria-label="Request details">${sectionsHtml(request, false)}</section>
         </div>`;
       let lastAction = '';

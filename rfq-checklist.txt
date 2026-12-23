@@ -1,10 +1,10 @@
-G.I.E CONCEPT - PROJECT PREPARATION CHECKLIST
-No request is sent by this document.
+GAINESVILLE INDUSTRIAL ELECTRIC - REPAIR REQUEST CHECKLIST
+Unofficial redesign concept. This document is not sent to anyone.
 
-1. What needs to change?
-2. What equipment or interfaces are already in place?
-3. What timing, access or production constraints matter?
-4. What documentation and handover would be useful?
-5. Which questions are still unresolved?
+1. Motor nameplate: HP, voltage, frame, speed
+2. What is the motor doing? Noise, heat, vibration, trips, visible damage
+3. What does it drive, and on which site?
+4. When does production need it back?
+5. How old is it, and has it been repaired before?
 
-Do not include confidential information in an early-stage brief.
+Do not include confidential information.
